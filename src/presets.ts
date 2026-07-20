@@ -120,8 +120,8 @@ const opMatrix: [string, string, string | null, string | null, string | null, st
   // DURATION combinations
   ['DURATION', 'DURATION', 'DURATION', 'DURATION', null,       'NUMBER'],
   ['DURATION', 'NUMBER',   null,       null,       'DURATION', 'DURATION'],
-  ['DURATION', 'DATE',     null,       null,       null,       null],
-  ['DURATION', 'DATETIME', null,       null,       null,       null],
+  ['DURATION', 'DATE',     'DATE',     null,       null,       null],
+  ['DURATION', 'DATETIME', 'DATETIME', null,       null,       null],
   ['DURATION', 'TIME',     null,       null,       null,       null],
 
   // BOOLEAN — no arithmetic

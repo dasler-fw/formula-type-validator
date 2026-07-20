@@ -138,6 +138,8 @@ The built-in `sqlPreset` provides a complete configuration modeled after standar
 | NUMBER | NUMBER | NUMBER | NUMBER | NUMBER | NUMBER |
 | DATE | DATE | - | DURATION | - | - |
 | DATE | DURATION | DATE | DATETIME | - | - |
+| DURATION | DATE | DATE | - | - | - |
+| DURATION | DATETIME | DATETIME | - | - | - |
 | DURATION | DURATION | DURATION | DURATION | - | NUMBER |
 | DURATION | NUMBER | - | - | DURATION | DURATION |
 | NUMBER | DURATION | - | - | DURATION | - |
