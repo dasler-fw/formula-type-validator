@@ -139,10 +139,22 @@ describe('Type inference — arithmetic operations', () => {
     expect(result.resultType).toBe('DATE');
   });
 
+  it('DURATION + DATE = DATE', () => {
+    const result = validate('@hours + @start_date', fields);
+    expect(result.valid).toBe(true);
+    expect(result.resultType).toBe('DATE');
+  });
+
   it('DATETIME - DATETIME = DURATION', () => {
     const result = validate('@created_at - @created_at', fields);
     expect(result.valid).toBe(true);
     expect(result.resultType).toBe('DURATION');
+  });
+
+  it('DURATION + DATETIME = DATETIME', () => {
+    const result = validate('@hours + @created_at', fields);
+    expect(result.valid).toBe(true);
+    expect(result.resultType).toBe('DATETIME');
   });
 
   it('DURATION + DURATION = DURATION', () => {
