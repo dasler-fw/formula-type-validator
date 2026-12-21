@@ -26,7 +26,7 @@ Doing this with regex is a nightmare to maintain. This library gives you a prope
 - **Full AST parser** - recursive descent with operator precedence
 - **Configurable type system** - define your own types, functions, and operation rules
 - **Type inference** - computes the result type of any valid expression
-- **SQL preset included** - 7 data types, 8 functions, full arithmetic matrix out of the box
+- **SQL preset included** - 7 data types, 9 functions, full arithmetic matrix out of the box
 - **Detailed errors** - level (syntax/semantic), rule name, human-readable message, character position
 - **i18n support** - English and Russian built-in, custom locales via `Messages` interface
 - **Tree-shakeable** - ESM + CJS dual exports
@@ -118,7 +118,7 @@ The built-in `sqlPreset` provides a complete configuration modeled after standar
 
 `NUMBER` `STRING` `DATE` `TIME` `DATETIME` `DURATION` `BOOLEAN`
 
-### 8 Functions
+### 9 Functions
 
 | Function | Aggregate | Accepts | Returns |
 |----------|-----------|---------|---------|
@@ -127,6 +127,7 @@ The built-in `sqlPreset` provides a complete configuration modeled after standar
 | `MIN` | Yes | NUMBER, DATE, TIME, DATETIME, DURATION | same as input |
 | `MAX` | Yes | NUMBER, DATE, TIME, DATETIME, DURATION | same as input |
 | `COUNT` | Yes | any type | NUMBER |
+| `COUNTDISTINCT` | Yes | any type | NUMBER |
 | `AVERAGE` | Yes | NUMBER, DURATION | same as input |
 | `ROUND` | No | NUMBER, DURATION (+ optional precision) | same as input |
 | `CONCAT` | No | any type (variadic) | STRING |

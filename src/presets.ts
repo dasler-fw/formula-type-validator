@@ -63,6 +63,13 @@ const sqlFunctions: FunctionDef[] = [
     resultTypeMap: { '*': 'NUMBER' },
   },
   {
+    name: 'COUNTDISTINCT',
+    arity: [1, 1],
+    allowedArgTypes: ['*'],
+    isAggregate: true,
+    resultTypeMap: { '*': 'NUMBER' },
+  },
+  {
     name: 'AVERAGE',
     arity: [1, 1],
     allowedArgTypes: ['NUMBER', 'DURATION'],
@@ -147,7 +154,7 @@ for (const [left, right, add, sub, mul, div] of opMatrix) {
 
 /**
  * SQL-like preset with 7 data types (NUMBER, STRING, DATE, TIME, DATETIME, DURATION, BOOLEAN),
- * standard aggregate functions (SUM, AVG, MIN, MAX, COUNT), and a full arithmetic type matrix.
+ * standard aggregate functions (SUM, AVG, MIN, MAX, COUNT, COUNTDISTINCT), and a full arithmetic type matrix.
  *
  * Suitable for BI tools, dashboard builders, report generators, and similar applications.
  */
