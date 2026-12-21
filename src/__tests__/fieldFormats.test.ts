@@ -107,6 +107,46 @@ describe('Field format: quoted', () => {
     expect(result.valid).toBe(true);
     expect(result.resultType).toBe('NUMBER');
   });
+
+  it('countDistinct("@field") and COUNTDISTINCT("@field") work for all 7 sqlPreset types', () => {
+    const allTypeFields: FieldMeta[] = [
+      { name: 'num', dataType: 'NUMBER' },
+      { name: 'str', dataType: 'STRING' },
+      { name: 'dt', dataType: 'DATE' },
+      { name: 'tm', dataType: 'TIME' },
+      { name: 'dtm', dataType: 'DATETIME' },
+      { name: 'dur', dataType: 'DURATION' },
+      { name: 'bool', dataType: 'BOOLEAN' },
+    ];
+
+    for (const field of allTypeFields) {
+      const lower = validate(`countDistinct("@${field.name}")`, allTypeFields);
+      expect(lower.valid).toBe(true);
+      expect(lower.resultType).toBe('NUMBER');
+
+      const upper = validate(`COUNTDISTINCT("@${field.name}")`, allTypeFields);
+      expect(upper.valid).toBe(true);
+      expect(upper.resultType).toBe('NUMBER');
+    }
+  });
+
+  it('countDistinct compound expression in quoted format', () => {
+    const result = validate('countDistinct("@revenue") / count("@country")', fields);
+    expect(result.valid).toBe(true);
+    expect(result.resultType).toBe('NUMBER');
+  });
+
+  it('countDistinct rejects nested aggregates in quoted format', () => {
+    const result = validate('countDistinct(sum("@revenue"))', fields);
+    expect(result.valid).toBe(false);
+    expect(result.errors[0].rule).toBe('nested_aggregates');
+  });
+
+  it('countDistinct rejects aggregate conflict in quoted format', () => {
+    const result = validate('countDistinct("@revenue") + "@revenue"', fields);
+    expect(result.valid).toBe(false);
+    expect(result.errors[0].rule).toBe('aggregate_conflict');
+  });
 });
 
 // ============================================================

@@ -265,6 +265,103 @@ describe('Type inference — aggregation functions', () => {
 });
 
 // ============================================================
+//  COUNTDISTINCT
+// ============================================================
+
+describe('COUNTDISTINCT', () => {
+  const allTypeFields: FieldMeta[] = [
+    { name: 'num', dataType: 'NUMBER' },
+    { name: 'str', dataType: 'STRING' },
+    { name: 'dt', dataType: 'DATE' },
+    { name: 'tm', dataType: 'TIME' },
+    { name: 'dtm', dataType: 'DATETIME' },
+    { name: 'dur', dataType: 'DURATION' },
+    { name: 'bool', dataType: 'BOOLEAN' },
+  ];
+
+  it.each(allTypeFields)('accepts $dataType and returns NUMBER', ({ name }) => {
+    const result = validate(`COUNTDISTINCT(@${name})`, allTypeFields);
+    expect(result.valid).toBe(true);
+    expect(result.resultType).toBe('NUMBER');
+  });
+
+  it.each([
+    'COUNTDISTINCT(@country)',
+    'countDistinct(@country)',
+    'countdistinct(@country)',
+    'CountDistinct(@country)',
+  ])('is case-insensitive: %s', (formula) => {
+    const result = validate(formula, fields);
+    expect(result.valid).toBe(true);
+    expect(result.resultType).toBe('NUMBER');
+  });
+
+  it('works in compound arithmetic expressions', () => {
+    const divResult = validate('COUNTDISTINCT(@country) / COUNT(@country)', fields);
+    expect(divResult.valid).toBe(true);
+    expect(divResult.resultType).toBe('NUMBER');
+
+    const pctResult = validate('countDistinct(@country) * 100 / count(@value)', fields);
+    expect(pctResult.valid).toBe(true);
+    expect(pctResult.resultType).toBe('NUMBER');
+
+    const durResult = validate('SUM(@hours) / COUNTDISTINCT(@country)', fields);
+    expect(durResult.valid).toBe(true);
+    expect(durResult.resultType).toBe('DURATION');
+
+    const roundResult = validate('ROUND(COUNTDISTINCT(@country) / COUNT(@value), 2)', fields);
+    expect(roundResult.valid).toBe(true);
+    expect(roundResult.resultType).toBe('NUMBER');
+
+    const addResult = validate('COUNTDISTINCT(@value) + 1', fields);
+    expect(addResult.valid).toBe(true);
+    expect(addResult.resultType).toBe('NUMBER');
+  });
+
+  it('rejects wrong arity (0 args)', () => {
+    const result = validate('COUNTDISTINCT()', fields);
+    expect(result.valid).toBe(false);
+    expect(result.errors[0].rule).toBe('function_arity');
+  });
+
+  it('rejects wrong arity (2 args)', () => {
+    const result = validate('COUNTDISTINCT(@value, @users)', fields);
+    expect(result.valid).toBe(false);
+    expect(result.errors[0].rule).toBe('function_arity');
+  });
+
+  it('rejects nested aggregates', () => {
+    const inner = validate('COUNTDISTINCT(SUM(@value))', fields);
+    expect(inner.valid).toBe(false);
+    expect(inner.errors[0].rule).toBe('nested_aggregates');
+
+    const outer = validate('SUM(COUNTDISTINCT(@value))', fields);
+    expect(outer.valid).toBe(false);
+    expect(outer.errors[0].rule).toBe('nested_aggregates');
+
+    const self = validate('COUNTDISTINCT(COUNTDISTINCT(@country))', fields);
+    expect(self.valid).toBe(false);
+    expect(self.errors[0].rule).toBe('nested_aggregates');
+  });
+
+  it('rejects mixing with non-aggregated fields', () => {
+    const addResult = validate('COUNTDISTINCT(@value) + @users', fields);
+    expect(addResult.valid).toBe(false);
+    expect(addResult.errors[0].rule).toBe('aggregate_conflict');
+
+    const divResult = validate('COUNTDISTINCT(@country) / @value', fields);
+    expect(divResult.valid).toBe(false);
+    expect(divResult.errors[0].rule).toBe('aggregate_conflict');
+  });
+
+  it('reports missing field', () => {
+    const result = validate('COUNTDISTINCT(@missing)', fields);
+    expect(result.valid).toBe(false);
+    expect(result.errors[0].rule).toBe('field_exists');
+  });
+});
+
+// ============================================================
 //  Complex expressions
 // ============================================================
 
